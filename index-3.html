@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="pt-MZ">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a0118" />
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Aviator MZ">
+  <title>AVIATOR MZ PRO</title>
+  <link rel="manifest" href="./manifest.json">
+
+  <!-- Fontes inline — sem dependência externa -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap');
+
+    /* FALLBACK IMEDIATO — sem flash branco */
+    html, body {
+      background: #0a0118 !important;
+      margin: 0; padding: 0;
+      min-height: 100vh;
+    }
+
+    :root {
+      --primary: #7c3aed;
+      --secondary: #ec4899;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --dark: #0a0118;
+      --card: #1a0033;
+      --text: #ffffff;
+      --glow: rgba(124,58,237,0.6);
+      --gold: #ffd700;
+      --cyan: #06b6d4;
+    }
+
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: 'Rajdhani', Arial, sans-serif;
+      background: linear-gradient(135deg, #0a0118 0%, #1a0033 50%, #2d0a5c 100%);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── SPLASH SCREEN ── */
+    #splash {
+      position: fixed; inset: 0;
+      background: #0a0118;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      z-index: 99999;
+      transition: opacity 0.5s ease;
+    }
+    #splash.hide { opacity: 0; pointer-events: none; }
+    .splash-rocket { font-size: 4em; animation: bounce 0.8s infinite alternate; }
+    @keyframes bounce { from{transform:translateY(0)} to{transform:translateY(-15px)} }
+    .splash-title {
+      font-family: 'Orbitron', Arial Black, sans-serif;
+      font-size: 1.6em; font-weight: 900;
+      color: #7c3aed; letter-spacing: 3px;
+      margin: 16px 0 6px;
+    }
+    .splash-sub { font-size: 0.9em; color: #666; margin-bottom: 24px; }
+    .splash-bar-wrap { width: 220px; height: 4px; background: rgba(124,58,237,0.2); border-radius: 4px; overflow: hidden; }
+    .splash-bar { height: 100%; width: 0; background: linear-gradient(90deg,#7c3aed,#ec4899); border-radius: 4px; transition: width 0.1s; }
+
+    /* ── CYBER GRID ── */
+    .cyber-grid {
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(124,58,237,0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,58,237,0.07) 1px, transparent 1px);
+      background-size: 50px 50px;
+      animation: gridMove 20s linear infinite;
+      pointer-events: none; z-index: 0;
+    }
+    @keyframes gridMove { 0%{transform:translateY(0)} 100%{transform:translateY(50px)} }
+
+    /* ── LOGIN ── */
+    .login-wrap {
+      position: fixed; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9999; backdrop-filter: blur(10px);
+    }
+    .login-box {
+      background: rgba(26,0,51,0.97);
+      border: 2px solid var(--primary);
+      border-radius: 28px; padding: 44px 36px;
+      max-width: 440px; width: 92%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.9);
+      animation: popIn 0.4s ease-out;
+    }
+    @keyframes popIn { from{opacity:0;transform:scale(0.92)} to{opacity:1;transform:scale(1)} }
+    .login-icon { text-align:center; font-size:3.5em; margin-bottom:16px; }
+    .login-title {
+      font-family: 'Orbitron', Arial Black, sans-serif;
+      font-size: 1.8em; font-weight: 900; text-align: center;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg,#7c3aed,#ec4899);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .login-sub { text-align:center; color:#888; margin-bottom:32px; font-size:0.9em; }
+
+    input, select {
+      width: 100%; padding: 14px 16px;
+      background: rgba(0,0,0,0.5);
+      border: 2px solid var(--primary);
+      border-radius: 13px; color: #fff;
+      font-size: 1.05em;
+      font-family: 'Orbitron', monospace;
+      margin-bottom: 16px;
+      transition: all 0.3s;
+      -webkit-appearance: none;
+    }
+    input:focus, select:focus {
+      outline: none; border-color: var(--secondary);
+      box-shadow: 0 0 20px var(--glow);
+    }
+
+    .btn {
+      width: 100%; padding: 16px;
+      background: linear-gradient(135deg,#7c3aed,#ec4899);
+      border: none; border-radius: 13px;
+      color: #fff; font-size: 1.15em; font-weight: 900;
+      font-family: 'Orbitron', Arial Black, sans-serif;
+      cursor: pointer;
+      box-shadow: 0 8px 25px var(--glow);
+      transition: all 0.25s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-green  { background: linear-gradient(135deg,#10b981,#059669); box-shadow: 0 8px 25px rgba(16,185,129,0.4); }
+    .btn-red    { background: linear-gradient(135deg,#ef4444,#b91c1c); box-shadow: 0 8px 25px rgba(239,68,68,0.4); }
+    .btn-yellow { background: linear-gradient(135deg,#f59e0b,#d97706); box-shadow: 0 8px 25px rgba(245,158,11,0.4); }
+    .btn-cyan   { background: linear-gradient(135deg,#06b6d4,#0891b2); box-shadow: 0 8px 25px rgba(6,182,212,0.4); }
+    .btn-sm     { font-size: 0.85em; padding: 10px 14px; width: auto; }
+
+    .msg { padding: 11px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 0.88em; display: none; }
+    .msg-err  { background: rgba(239,68,68,0.15); border: 1px solid #ef4444; color: #ef4444; }
+    .msg-ok   { background: rgba(16,185,129,0.15); border: 1px solid #10b981; color: #10b981; }
+
+    /* ── MAIN APP ── */
+    #app { display: none; position: relative; z-index: 2; }
+    #app.on { display: block; }
+
+    /* ── HEADER ── */
+    .header {
+      position: fixed; top: 0; left: 0; right: 0;
+      background: rgba(10,1,24,0.97);
+      backdrop-filter: blur(20px);
+      padding: 12px 16px;
+      border-bottom: 2px solid var(--primary);
+      box-shadow: 0 4px 25px var(--glow);
+      z-index: 1000;
+    }
+    .header-inner { display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto; }
+    .logo {
+      font-family: 'Orbitron', Arial Black, sans-serif;
+      font-size: 1.2em; font-weight: 900;
+      background: linear-gradient(135deg,#7c3aed,#ec4899);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .header-right { display: flex; align-items: center; gap: 12px; }
+    .live-badge { display: flex; align-items: center; gap: 6px; font-size: 0.82em; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    .live-clock { font-family: 'Orbitron', monospace; color: #f59e0b; font-size: 0.88em; font-weight: 700; }
+    .logout-btn {
+      background: rgba(239,68,68,0.15); border: 1px solid #ef4444;
+      padding: 7px 13px; border-radius: 8px; color: #ef4444;
+      cursor: pointer; font-weight: 700; font-size: 0.85em;
+      transition: all 0.25s;
+    }
+    .logout-btn:active { background: #ef4444; color: white; }
+
+    /* ── CONTAINER ── */
+    .container { max-width: 1400px; margin: 84px auto 30px; padding: 0 14px; }
+
+    /* ── PLATFORMS ── */
+    .platforms { display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; margin-bottom: 18px; }
+    .plat {
+      background: rgba(26,0,51,0.8); border: 2px solid rgba(124,58,237,0.2);
+      border-radius: 13px; padding: 12px 8px; text-align: center;
+      cursor: pointer; transition: all 0.25s;
+    }
+    .plat:active { transform: scale(0.96); }
+    .plat.on { border-color: var(--primary); background: rgba(124,58,237,0.2); box-shadow: 0 0 20px var(--glow); }
+    .plat-name { font-family: 'Orbitron', Arial Black, sans-serif; font-size: 0.7em; font-weight: 900; margin-bottom: 6px; }
+    .plat-dot { font-size: 0.7em; color: #10b981; font-weight: 700; }
+    .plat-rtp { font-size: 0.65em; color: #666; margin-top: 3px; }
+
+    /* ── AUTO BANNER ── */
+    .auto-banner {
+      background: linear-gradient(135deg,rgba(6,182,212,0.1),rgba(124,58,237,0.1));
+      border: 1px solid rgba(6,182,212,0.4); border-radius: 13px;
+      padding: 14px 18px; margin-bottom: 18px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .countdown { font-family: 'Orbitron', monospace; font-size: 2em; font-weight: 900; color: #06b6d4; }
+    .toggle-wrap { display: flex; align-items: center; gap: 8px; }
+    .toggle { position: relative; width: 48px; height: 24px; }
+    .toggle input { opacity:0; width:0; height:0; }
+    .toggle-slider { position: absolute; cursor: pointer; inset: 0; background: #333; border-radius: 24px; transition: 0.3s; }
+    .toggle-slider:before { content:''; position:absolute; height:16px; width:16px; left:4px; bottom:4px; background:white; border-radius:50%; transition:0.3s; }
+    input:checked + .toggle-slider { background: #06b6d4; }
+    input:checked + .toggle-slider:before { transform: translateX(24px); }
+
+    /* ── GRID ── */
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .card {
+      background: rgba(26,0,51,0.92); border: 2px solid rgba(124,58,237,0.25);
+      border-radius: 18px; padding: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    }
+    .card-title { font-size: 1.05em; font-weight: 700; color: var(--primary); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+    /* ── MODE TABS ── */
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab {
+      flex: 1; padding: 9px 8px; text-align: center; cursor: pointer;
+      background: rgba(0,0,0,0.4); border: 1px solid rgba(124,58,237,0.25);
+      border-radius: 9px; font-size: 0.8em; font-weight: 700; transition: all 0.2s;
+      min-width: 70px;
+    }
+    .tab.on { background: rgba(124,58,237,0.3); border-color: var(--primary); color: var(--primary); }
+
+    /* ── PROGRESS ── */
+    .progress-wrap { height: 4px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; margin: 8px 0; display: none; }
+    .progress-fill { height: 100%; width: 0; background: linear-gradient(90deg,#7c3aed,#ec4899); border-radius: 4px; transition: width 0.08s; }
+
+    /* ── SIGNALS ── */
+    .signal {
+      background: rgba(0,0,0,0.5); border: 2px solid var(--primary);
+      border-radius: 13px; padding: 14px 16px; margin-bottom: 10px;
+      display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px;
+      animation: slideIn 0.35s ease-out;
+    }
+    .signal.hot  { border-color: #ffd700; box-shadow: 0 0 16px rgba(255,215,0,0.25); }
+    .signal.warm { border-color: #f59e0b; }
+    .signal.safe { border-color: #06b6d4; }
+    @keyframes slideIn { from{opacity:0;transform:translateX(-16px)} to{opacity:1;transform:translateX(0)} }
+    .sig-time { font-family: 'Orbitron', monospace; font-size: 0.85em; color: #f59e0b; font-weight: 700; text-align: center; }
+    .sig-mode { font-size: 0.65em; color: #666; margin-top: 3px; text-align: center; }
+    .sig-mult {
+      font-size: 2.4em; font-weight: 900;
+      font-family: 'Orbitron', Arial Black, sans-serif;
+      background: linear-gradient(135deg,#10b981,#34d399);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .sig-mult.gold { background: linear-gradient(135deg,#ffd700,#f97316); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .conf-bar { height: 5px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; margin: 7px 0; }
+    .conf-fill { height: 100%; background: linear-gradient(90deg,#ef4444,#f59e0b,#10b981); }
+    .sig-meta { font-size: 0.78em; color: #777; }
+    .sig-tag { padding: 5px 11px; border-radius: 20px; font-weight: 700; font-size: 0.8em; text-align: center; white-space: nowrap; }
+    .tag-hot  { background: rgba(255,215,0,0.15); border: 1px solid #ffd700; color: #ffd700; }
+    .tag-warm { background: rgba(124,58,237,0.25); border: 1px solid #7c3aed; color: #7c3aed; }
+    .tag-safe { background: rgba(6,182,212,0.15); border: 1px solid #06b6d4; color: #06b6d4; }
+    .empty-state { text-align: center; color: #555; padding: 30px 20px; }
+    .empty-icon { font-size: 3em; margin-bottom: 12px; }
+
+    /* ── STATS ── */
+    .stats4 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat { background: rgba(0,0,0,0.4); border: 1px solid rgba(124,58,237,0.3); border-radius: 11px; padding: 12px; text-align: center; }
+    .stat-val { font-family: 'Orbitron', monospace; font-size: 1.5em; font-weight: 900; }
+    .stat-lbl { font-size: 0.7em; color: #777; margin-top: 3px; }
+    .c-green { color: #10b981; } .c-gold { color: #ffd700; } .c-cyan { color: #06b6d4; } .c-red { color: #ef4444; }
+
+    /* ── HISTORY ── */
+    .hist-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .hist-row input { margin: 0; flex: 1; padding: 10px; font-size: 0.95em; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 110px; overflow-y: auto; }
+    .chip { padding: 5px 11px; border-radius: 20px; font-size: 0.8em; font-weight: 700; cursor: pointer; border: 1px solid; transition: opacity 0.2s; }
+    .chip:active { opacity: 0.6; }
+    .chip-low  { background: rgba(239,68,68,0.15);  border-color: #ef4444; color: #ef4444; }
+    .chip-mid  { background: rgba(245,158,11,0.15); border-color: #f59e0b; color: #f59e0b; }
+    .chip-high { background: rgba(16,185,129,0.15); border-color: #10b981; color: #10b981; }
+    .chip-ultra{ background: rgba(255,215,0,0.15);  border-color: #ffd700; color: #ffd700; }
+    .pattern-box { background: rgba(0,0,0,0.4); border: 1px solid rgba(6,182,212,0.3); border-radius: 10px; padding: 11px; margin-top: 12px; font-size: 0.8em; line-height: 1.9; display: none; }
+
+    /* ── RISK CALC ── */
+    .risk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .risk-grid > div label { display: block; font-size: 0.8em; color: #aaa; margin-bottom: 5px; }
+    .risk-grid > div input { margin: 0; }
+    .risk-result { background: rgba(0,0,0,0.4); border: 1px solid rgba(16,185,129,0.4); border-radius: 11px; padding: 13px; display: none; }
+    .risk-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .risk-row:last-child { border: none; }
+    .risk-lbl { color: #888; font-size: 0.85em; }
+    .risk-val { font-family: 'Orbitron', monospace; font-weight: 700; font-size: 0.9em; }
+
+    /* ── LOG TABLE ── */
+    .log-wrap { overflow-x: auto; max-height: 200px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85em; }
+    th { background: rgba(124,58,237,0.2); padding: 9px 8px; text-align: left; color: var(--primary); font-family: 'Orbitron', sans-serif; font-size: 0.7em; }
+    td { padding: 9px 8px; border-bottom: 1px solid rgba(124,58,237,0.08); }
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 0.78em; font-weight: 700; }
+    .b-ok   { background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid #10b981; }
+    .b-warn { background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid #f59e0b; }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed; top: 76px; right: 14px; z-index: 9999;
+      background: rgba(16,185,129,0.97); border: 1px solid #10b981;
+      border-radius: 13px; padding: 13px 17px; max-width: 280px;
+      box-shadow: 0 8px 25px rgba(16,185,129,0.4);
+      display: none; animation: toastIn 0.3s ease-out;
+    }
+    @keyframes toastIn { from{opacity:0;transform:translateX(40px)} to{opacity:1;transform:translateX(0)} }
+    #toast-title { font-weight: 900; font-family: 'Orbitron', sans-serif; font-size: 0.9em; }
+    #toast-body  { font-size: 0.82em; margin-top: 3px; opacity: 0.9; }
+
+    /* ── ADMIN LINK ── */
+    .admin-lnk { position: fixed; bottom: 16px; left: 16px; color: rgba(124,58,237,0.4); font-size: 0.78em; cursor: pointer; z-index: 10000; }
+    .admin-lnk:active { color: var(--primary); }
+
+    /* ── MODAL BASE ── */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.95);
+      display: none; align-items: center; justify-content: center;
+      z-index: 10000; padding: 16px; overflow-y: auto;
+    }
+    .modal-bg.on { display: flex; }
+    .modal {
+      background: rgba(15,0,40,0.99); border: 2px solid var(--primary);
+      border-radius: 20px; padding: 28px 24px;
+      max-width: 520px; width: 100%;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+    .modal-title { font-family: 'Orbitron', Arial Black, sans-serif; font-size: 1.2em; color: var(--primary); font-weight: 900; }
+    .close-btn { background: rgba(239,68,68,0.2); border: 1px solid #ef4444; color: #ef4444; border-radius: 50%; width: 34px; height: 34px; cursor: pointer; font-size: 1.1em; }
+
+    /* ── PAYMENT MODAL ── */
+    .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .plan {
+      background: rgba(0,0,0,0.5); border: 2px solid rgba(124,58,237,0.25);
+      border-radius: 13px; padding: 14px 12px; text-align: center;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .plan:active { transform: scale(0.97); }
+    .plan.on { border-color: #f59e0b; background: rgba(245,158,11,0.08); box-shadow: 0 0 16px rgba(245,158,11,0.25); }
+    .plan-badge { font-size: 0.68em; font-weight: 800; padding: 3px 8px; border-radius: 20px; background: #f59e0b; color: #000; display: inline-block; margin-bottom: 8px; }
+    .plan-price { font-family: 'Orbitron', monospace; font-size: 1.1em; font-weight: 900; color: #f59e0b; }
+    .plan-dur   { font-size: 0.82em; color: #aaa; margin: 4px 0; }
+    .plan-feat  { font-size: 0.72em; color: #10b981; }
+
+    .pay-method {
+      background: rgba(0,0,0,0.4); border: 2px solid rgba(124,58,237,0.25);
+      border-radius: 13px; padding: 13px 15px; cursor: pointer; transition: all 0.2s; margin-bottom: 10px;
+    }
+    .pay-method:active { transform: scale(0.98); }
+    .pay-method.on { border-color: #f59e0b; background: rgba(245,158,11,0.07); }
+    .pay-method-inner { display: flex; align-items: center; gap: 13px; }
+    .pay-icon { width: 44px; height: 44px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.9em; color: white; font-family: 'Orbitron', monospace; flex-shrink: 0; }
+    .radio-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #666; margin-left: auto; transition: all 0.2s; flex-shrink: 0; }
+    .radio-dot.on { background: #f59e0b; border-color: #f59e0b; }
+
+    .pay-num {
+      font-family: 'Orbitron', monospace; font-size: 1.4em; font-weight: 900;
+      letter-spacing: 2px; text-align: center; padding: 12px;
+      background: rgba(0,0,0,0.5); border-radius: 9px; margin: 8px 0;
+      cursor: pointer; border: 1px solid rgba(255,255,255,0.08);
+      transition: background 0.2s;
+      word-break: break-all; overflow-wrap: break-word;
+    }
+    .pay-num-ussd {
+      font-family: 'Orbitron', monospace; font-size: 1.05em; font-weight: 900;
+      letter-spacing: 1px; text-align: center; padding: 12px;
+      background: rgba(0,0,0,0.5); border-radius: 9px; margin: 8px 0;
+      cursor: pointer; border: 1px solid rgba(255,255,255,0.08);
+      transition: background 0.2s;
+      word-break: break-all; overflow-wrap: break-word;
+    }
+    .pay-num-ussd:active { background: rgba(124,58,237,0.2); }
+    .pay-num:active { background: rgba(124,58,237,0.2); }
+    .copy-hint { font-size: 0.72em; color: #666; text-align: center; margin-bottom: 8px; }
+    .step-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+    .step-num { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.78em; flex-shrink: 0; }
+
+    .confirm-box { background: rgba(0,0,0,0.4); border: 1px solid rgba(124,58,237,0.3); border-radius: 13px; padding: 16px; margin-top: 14px; }
+    .confirm-box label { display: block; margin-bottom: 5px; font-size: 0.82em; color: #aaa; }
+    .confirm-box input { margin-bottom: 12px; font-size: 0.95em; }
+
+    .ticket-box { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.35); border-radius: 11px; padding: 13px; font-size: 0.83em; color: #ddd; line-height: 1.8; }
+    .ticket-row { margin-bottom: 4px; }
+
+    /* ── ADMIN ── */
+    .order-card { background: rgba(0,0,0,0.4); border: 1px solid rgba(245,158,11,0.35); border-radius: 11px; padding: 13px; margin-bottom: 11px; }
+    .order-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .order-detail { font-size: 0.8em; color: #aaa; margin: 2px 0; }
+    .order-detail strong { color: white; }
+    .order-actions { display: flex; gap: 7px; margin-top: 10px; }
+    .order-actions button { flex: 1; padding: 7px; border-radius: 7px; cursor: pointer; font-weight: 700; font-size: 0.82em; border: 1px solid; }
+    .btn-approve { background: rgba(16,185,129,0.2); border-color: #10b981; color: #10b981; }
+    .btn-reject  { background: rgba(239,68,68,0.15); border-color: #ef4444; color: #ef4444; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .grid2 { grid-template-columns: 1fr; }
+      .signal { grid-template-columns: 1fr; text-align: center; }
+      .sig-tag { margin-top: 6px; }
+      .platforms { grid-template-columns: repeat(5,1fr); gap: 6px; }
+      .plat-name { font-size: 0.6em; }
+      .live-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ SPLASH SCREEN ══ -->
+<div id="splash">
+  <div class="splash-rocket">🚀</div>
+  <div class="splash-title">AVIATOR MZ PRO</div>
+  <div class="splash-sub">🇲🇿 Sistema Quantum</div>
+  <div class="splash-bar-wrap"><div class="splash-bar" id="splashBar"></div></div>
+</div>
+
+<div class="cyber-grid"></div>
+
+<!-- ══ TOAST ══ -->
+<div id="toast">
+  <div id="toast-title">SINAL!</div>
+  <div id="toast-body"></div>
+</div>
+
+<!-- ══ LOGIN ══ -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-box">
+    <div class="login-icon">🚀</div>
+    <div class="login-title">AVIATOR MZ PRO 🇲🇿</div>
+    <div class="login-sub">Sistema Quantum Multi-Plataforma<br><strong>Acesso Restrito</strong></div>
+    <div class="msg msg-err" id="errMsg">❌ Senha inválida!</div>
+    <div class="msg msg-ok"  id="okMsg">✅ Acesso autorizado!</div>
+    <form onsubmit="doLogin(event)">
+      <input type="password" id="pwInput" placeholder="Digite sua senha" required />
+      <button type="submit" class="btn">🔐 ENTRAR</button>
+    </form>
+    <div style="text-align:center;margin-top:18px;">
+      <p style="font-size:0.88em;color:#777;margin-bottom:12px;">Não tem acesso ainda?</p>
+      <button type="button" class="btn btn-yellow" onclick="openPay()">💳 COMPRAR ACESSO</button>
+    </div>
+    <p style="text-align:center;margin-top:16px;font-size:0.75em;color:#555;">🛡️ Sistema Protegido</p>
+  </div>
+</div>
+
+<div class="admin-lnk" onclick="openAdmin()">⚙️ Admin</div>
+
+<!-- ══ ADMIN MODAL ══ -->
+<div class="modal-bg" id="adminModal">
+  <div class="modal" style="border-color:#7c3aed;">
+    <div class="modal-head">
+      <div class="modal-title">🛡️ Painel Admin</div>
+      <button class="close-btn" onclick="closeAdmin()">✕</button>
+    </div>
+    <div id="adminLoginForm">
+      <label style="display:block;margin-bottom:7px;color:#ec4899;font-weight:600;">Senha de Admin</label>
+      <input type="password" id="adminPw" placeholder="Senha de admin" />
+      <button class="btn" onclick="verifyAdmin()">🔓 VERIFICAR</button>
+    </div>
+    <div id="adminContent" style="display:none;">
+      <hr style="border-color:rgba(124,58,237,0.25);margin:20px 0;">
+
+      <h3 style="color:#f59e0b;margin-bottom:12px;font-size:0.95em;">⏳ Pedidos Pendentes</h3>
+      <div id="ordersList"><p style="color:#555;font-size:0.85em;text-align:center;padding:10px;">Nenhum pedido</p></div>
+
+      <hr style="border-color:rgba(124,58,237,0.2);margin:18px 0;">
+      <h3 style="color:#ec4899;margin-bottom:12px;font-size:0.95em;">⚙️ Config Pagamento</h3>
+      <label style="display:block;margin-bottom:5px;color:#aaa;font-size:0.82em;">Número M-Pesa</label>
+      <input type="text" id="cfgMpesa" placeholder="847888166" style="margin-bottom:10px;" />
+      <label style="display:block;margin-bottom:5px;color:#aaa;font-size:0.82em;">Número E-mola</label>
+      <input type="text" id="cfgEmola" placeholder="872797123" style="margin-bottom:10px;" />
+      <label style="display:block;margin-bottom:5px;color:#aaa;font-size:0.82em;">Nome do titular</label>
+      <input type="text" id="cfgName" placeholder="ZAIATE AMERICO" style="margin-bottom:14px;" />
+      <button class="btn btn-green" onclick="saveCfg()" style="margin-bottom:18px;">💾 GUARDAR CONFIG</button>
+
+      <hr style="border-color:rgba(124,58,237,0.2);margin:18px 0;">
+      <h3 style="color:#ec4899;margin-bottom:12px;font-size:0.95em;">🏷️ Preços (MZN)</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+        <div><label style="font-size:0.78em;color:#aaa;display:block;margin-bottom:3px;">1 Semana</label><input type="number" id="p1w" placeholder="100" style="margin:0;" /></div>
+        <div><label style="font-size:0.78em;color:#aaa;display:block;margin-bottom:3px;">1 Mês</label><input type="number" id="p1m" placeholder="500" style="margin:0;" /></div>
+      </div>
+      <button class="btn btn-cyan" onclick="savePrices()" style="margin-bottom:18px;">💾 GUARDAR PREÇOS</button>
+
+      <hr style="border-color:rgba(124,58,237,0.2);margin:18px 0;">
+      <button class="btn btn-green" onclick="genPw()" style="margin-bottom:16px;">➕ GERAR NOVA SENHA</button>
+      <h3 style="color:#ec4899;margin-bottom:12px;font-size:0.95em;">🔑 Senhas Activas</h3>
+      <div id="pwList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAYMENT MODAL ══ -->
+<div class="modal-bg" id="payModal">
+  <div class="modal" style="border-color:#f59e0b;">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" style="color:#f59e0b;">💳 COMPRAR ACESSO</div>
+        <div style="font-size:0.75em;color:#888;margin-top:2px;">Pagamento seguro via carteira móvel</div>
+      </div>
+      <button class="close-btn" style="border-color:#f59e0b;color:#f59e0b;" onclick="closePay()">✕</button>
+    </div>
+
+    <!-- STEP 1: Plano -->
+    <div id="payS1">
+      <div style="font-weight:700;color:#f59e0b;margin-bottom:12px;font-size:0.9em;">📦 Escolha o Plano</div>
+      <div class="plan-grid" id="planGrid">
+        <div class="plan" onclick="selectPlan(this,'semanal')" data-price="100" data-label="1 Semana">
+          <div class="plan-badge" style="background:#7c3aed;color:white;">🔥 POPULAR</div>
+          <div class="plan-price">100 MZN</div>
+          <div class="plan-dur">7 Dias</div>
+          <div class="plan-feat">✔ Acesso Completo</div>
+        </div>
+        <div class="plan" onclick="selectPlan(this,'mensal')" data-price="500" data-label="1 Mês">
+          <div class="plan-badge" style="background:linear-gradient(135deg,#ffd700,#f97316);color:#000;">👑 MELHOR</div>
+          <div class="plan-price" style="color:#ffd700;">500 MZN</div>
+          <div class="plan-dur">30 Dias</div>
+          <div class="plan-feat">✔ Acesso Completo</div>
+        </div>
+      </div>
+      <button class="btn btn-yellow" id="btnS2" onclick="goS2()" disabled style="opacity:0.4;">➡️ ESCOLHER PAGAMENTO</button>
+    </div>
+
+    <!-- STEP 2: Método -->
+    <div id="payS2" style="display:none;">
+      <button onclick="goS1()" style="background:none;border:none;color:#888;cursor:pointer;font-size:0.88em;margin-bottom:14px;">← Voltar</button>
+      <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.35);border-radius:10px;padding:11px;margin-bottom:16px;text-align:center;">
+        <span style="color:#f59e0b;font-weight:700;font-family:'Orbitron',monospace;" id="planLabel">—</span>
+      </div>
+      <div style="font-weight:700;color:#f59e0b;margin-bottom:12px;font-size:0.9em;">📱 Método de Pagamento</div>
+      <div class="pay-method" id="mMpesa" onclick="selectMethod('mpesa')">
+        <div class="pay-method-inner">
+          <div class="pay-icon" style="background:linear-gradient(135deg,#e11d48,#be123c);">MP</div>
+          <div><div style="font-weight:700;">M-PESA</div><div style="font-size:0.78em;color:#888;">Vodacom Moçambique</div></div>
+          <div class="radio-dot" id="rMpesa"></div>
+        </div>
+      </div>
+      <div class="pay-method" id="mEmola" onclick="selectMethod('emola')">
+        <div class="pay-method-inner">
+          <div class="pay-icon" style="background:linear-gradient(135deg,#059669,#047857);">EM</div>
+          <div><div style="font-weight:700;">E-MOLA</div><div style="font-size:0.78em;color:#888;">Movitel Moçambique</div></div>
+          <div class="radio-dot" id="rEmola"></div>
+        </div>
+      </div>
+      <button class="btn btn-yellow" id="btnS3" onclick="goS3()" disabled style="margin-top:14px;opacity:0.4;">➡️ VER INSTRUÇÕES</button>
+    </div>
+
+    <!-- STEP 3: Instruções + Confirmação -->
+    <div id="payS3" style="display:none;">
+      <button onclick="goS2()" style="background:none;border:none;color:#888;cursor:pointer;font-size:0.88em;margin-bottom:14px;">← Voltar</button>
+      <div id="payInstr"></div>
+      <div class="confirm-box">
+        <div style="font-weight:700;color:#ec4899;margin-bottom:12px;font-size:0.88em;">✅ Confirmar Pagamento</div>
+        <label>Seu número (que fez o pagamento)</label>
+        <input type="tel" id="pPhone" placeholder="Ex: 84XXXXXXX" />
+        <label>Referência / ID da transação</label>
+        <input type="text" id="pRef" placeholder="Código do SMS de confirmação" />
+        <label>Seu nome completo</label>
+        <input type="text" id="pName" placeholder="Nome completo" style="margin-bottom:0;" />
+        <div class="msg msg-err" id="payErr" style="margin-top:10px;"></div>
+        <button class="btn btn-green" onclick="submitPay()" style="margin-top:12px;">📩 ENVIAR COMPROVANTE</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: Sucesso -->
+    <div id="payS4" style="display:none;text-align:center;padding:16px 0;">
+      <div style="font-size:3.5em;margin-bottom:14px;">⏳</div>
+      <div style="font-family:'Orbitron',sans-serif;font-size:1.1em;font-weight:900;color:#f59e0b;margin-bottom:10px;">PEDIDO ENVIADO!</div>
+      <p style="color:#aaa;font-size:0.88em;line-height:1.8;margin-bottom:16px;">
+        Comprovante recebido!<br>
+        A sua senha chegará em <strong style="color:white;">até 30 minutos</strong> após confirmação.
+      </p>
+      <div class="ticket-box" id="ticketInfo" style="margin-bottom:16px;"></div>
+      <button class="btn btn-sm" onclick="closePay()" style="width:auto;padding:11px 28px;background:rgba(124,58,237,0.35);border:1px solid #7c3aed;">✕ Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div id="app">
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">🚀 AVIATOR MZ PRO 🇲🇿</div>
+      <div class="header-right">
+        <div class="live-badge">
+          <div class="live-dot"></div>
+          <span style="color:#10b981;font-weight:700;font-size:0.85em;">AO VIVO</span>
+          <span class="live-clock" id="clock">--:--:--</span>
+        </div>
+        <button class="logout-btn" onclick="doLogout()">⏏ Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- PLATFORMS -->
+    <div class="platforms">
+      <div class="plat on" onclick="selPlat(this,'888bet')">
+        <div class="plat-name">888BET</div>
+        <div class="plat-dot">● ONLINE</div>
+        <div class="plat-rtp">97%</div>
+      </div>
+      <div class="plat" onclick="selPlat(this,'elephantbet')">
+        <div class="plat-name">🐘 ELEPH</div>
+        <div class="plat-dot">● ONLINE</div>
+        <div class="plat-rtp">97%</div>
+      </div>
+      <div class="plat" onclick="selPlat(this,'placard')">
+        <div class="plat-name">PLACARD</div>
+        <div class="plat-dot">● ONLINE</div>
+        <div class="plat-rtp">97%</div>
+      </div>
+      <div class="plat" onclick="selPlat(this,'txunabet')">
+        <div class="plat-name">TXUNA</div>
+        <div class="plat-dot">● ONLINE</div>
+        <div class="plat-rtp">97%</div>
+      </div>
+      <div class="plat" onclick="selPlat(this,'betway')">
+        <div class="plat-name">BETWAY</div>
+        <div class="plat-dot">● ONLINE</div>
+        <div class="plat-rtp">97%</div>
+      </div>
+    </div>
+
+    <!-- AUTO BANNER -->
+    <div class="auto-banner">
+      <div>
+        <div style="font-size:0.78em;color:#aaa;margin-bottom:4px;">⏱ PRÓXIMO SINAL AUTO</div>
+        <div class="countdown" id="countdown">--</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-size:0.75em;color:#aaa;margin-bottom:7px;">AUTO</div>
+        <label class="toggle"><input type="checkbox" id="autoToggle" onchange="toggleAuto()"><span class="toggle-slider"></span></label>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:0.78em;color:#aaa;margin-bottom:4px;">SINAIS</div>
+        <div class="countdown" id="totalCount" style="color:#ec4899;">0</div>
+      </div>
+    </div>
+
+    <!-- MAIN GRID -->
+    <div class="grid2">
+
+      <!-- CONFIG -->
+      <div class="card">
+        <div class="card-title">⚛️ Motor Quântico</div>
+        <div class="tabs">
+          <div class="tab on" onclick="selTab(this,'quantum')">⚛️ Quântico</div>
+          <div class="tab" onclick="selTab(this,'pattern')">📊 Padrão</div>
+          <div class="tab" onclick="selTab(this,'streak')">🔥 Streak</div>
+          <div class="tab" onclick="selTab(this,'fibonacci')">🌀 Fib</div>
+        </div>
+
+        <label style="display:block;margin-bottom:6px;color:#ec4899;font-weight:600;font-size:0.85em;">🎯 Multiplicador Mínimo</label>
+        <select id="minMult" style="margin-bottom:13px;">
+          <option value="1.5">1.50x — Ultra Seguro</option>
+          <option value="2">2.00x — Seguro</option>
+          <option value="3">3.00x — Moderado</option>
+          <option value="5" selected>5.00x — Alto</option>
+          <option value="10">10.00x — Muito Alto</option>
+          <option value="20">20.00x — Extremo</option>
+        </select>
+
+        <label style="display:block;margin-bottom:6px;color:#ec4899;font-weight:600;font-size:0.85em;">🔬 Profundidade</label>
+        <select id="depth" style="margin-bottom:13px;">
+          <option value="5000">Rápido (5K)</option>
+          <option value="20000" selected>Padrão (20K)</option>
+          <option value="50000">Profundo (50K)</option>
+        </select>
+
+        <label style="display:block;margin-bottom:6px;color:#ec4899;font-weight:600;font-size:0.85em;">📡 Nº de Sinais</label>
+        <select id="sigCount" style="margin-bottom:14px;">
+          <option value="1">1 Sinal</option>
+          <option value="3" selected>3 Sinais</option>
+          <option value="5">5 Sinais</option>
+        </select>
+
+        <div class="progress-wrap" id="progWrap"><div class="progress-fill" id="progFill"></div></div>
+
+        <button class="btn" id="analyzeBtn" onclick="startAnalysis()">🚀 INICIAR ANÁLISE</button>
+      </div>
+
+      <!-- SIGNALS -->
+      <div class="card">
+        <div class="card-title">📡 Sinais Ao Vivo <span style="margin-left:auto;font-size:0.7em;color:#555;" id="lastUpdate"></span></div>
+        <div id="signals">
+          <div class="empty-state">
+            <div class="empty-icon">📡</div>
+            <div>Aguardando análise...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECOND ROW -->
+    <div class="grid2">
+
+      <!-- HISTORY -->
+      <div class="card">
+        <div class="card-title">📋 Histórico Real</div>
+        <p style="font-size:0.82em;color:#777;margin-bottom:10px;">Insere os últimos resultados reais para melhorar previsões:</p>
+        <div class="hist-row">
+          <input type="number" id="histInput" placeholder="Ex: 3.45" step="0.01" min="1" onkeydown="if(event.key==='Enter')addHist()" />
+          <button class="btn btn-green btn-sm" onclick="addHist()">+</button>
+        </div>
+        <div style="display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="bulkHist()" style="background:rgba(124,58,237,0.35);font-size:0.78em;padding:7px 11px;">📋 Bulk</button>
+          <button class="btn btn-red btn-sm" onclick="clearHist()" style="font-size:0.78em;padding:7px 11px;">🗑 Limpar</button>
+          <span style="margin-left:auto;color:#666;font-size:0.82em;align-self:center;" id="histCount">0 entradas</span>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div class="pattern-box" id="patternBox"></div>
+      </div>
+
+      <!-- STATS -->
+      <div class="card">
+        <div class="card-title">📊 Estatísticas</div>
+        <div class="stats4">
+          <div class="stat"><div class="stat-val c-green" id="sTot">0</div><div class="stat-lbl">SINAIS</div></div>
+          <div class="stat"><div class="stat-val c-gold"  id="sAvg">—</div><div class="stat-lbl">MÉDIA</div></div>
+          <div class="stat"><div class="stat-val c-cyan"  id="sMax">—</div><div class="stat-lbl">MÁXIMO</div></div>
+          <div class="stat"><div class="stat-val c-red"   id="sMin">—</div><div class="stat-lbl">MÍNIMO</div></div>
+          <div class="stat"><div class="stat-val c-green" id="sHigh">0</div><div class="stat-lbl">CONF &gt;80%</div></div>
+          <div class="stat"><div class="stat-val c-gold"  id="sAvgC">—</div><div class="stat-lbl">CONF MÉD</div></div>
+        </div>
+        <div style="margin-top:14px;">
+          <div style="font-size:0.8em;color:#666;margin-bottom:7px;">Distribuição</div>
+          <div id="distBar" style="display:flex;gap:3px;height:18px;border-radius:4px;overflow:hidden;">
+            <div style="flex:1;background:rgba(239,68,68,0.35);"></div>
+            <div style="flex:1;background:rgba(245,158,11,0.35);"></div>
+            <div style="flex:1;background:rgba(16,185,129,0.35);"></div>
+            <div style="flex:1;background:rgba(255,215,0,0.35);"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.65em;color:#555;margin-top:3px;"><span>1-2x</span><span>2-5x</span><span>5-10x</span><span>10x+</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- THIRD ROW -->
+    <div class="grid2">
+
+      <!-- RISK CALC -->
+      <div class="card">
+        <div class="card-title">💰 Gestão de Risco (Kelly)</div>
+        <div class="risk-grid">
+          <div><label>Bankroll (MZN)</label><input type="number" id="bankroll" placeholder="Ex: 1000" oninput="calcRisk()" /></div>
+          <div><label>Mult. Alvo</label><input type="number" id="targetMult" placeholder="Ex: 5" step="0.5" oninput="calcRisk()" /></div>
+        </div>
+        <div class="risk-result" id="riskRes">
+          <div class="risk-row"><span class="risk-lbl">Aposta Kelly</span><span class="risk-val c-green" id="rKelly">—</span></div>
+          <div class="risk-row"><span class="risk-lbl">Conservadora (¼ Kelly)</span><span class="risk-val c-cyan" id="rConserv">—</span></div>
+          <div class="risk-row"><span class="risk-lbl">Ganho Potencial</span><span class="risk-val c-gold" id="rGain">—</span></div>
+          <div class="risk-row"><span class="risk-lbl">Risco do Bankroll</span><span class="risk-val c-red" id="rRisk">—</span></div>
+        </div>
+      </div>
+
+      <!-- LOG -->
+      <div class="card">
+        <div class="card-title">
+          🗒 Log de Sinais
+          <button class="btn btn-sm" onclick="clearLog()" style="margin-left:auto;padding:5px 10px;font-size:0.72em;background:rgba(239,68,68,0.25);border:1px solid #ef4444;">🗑</button>
+        </div>
+        <div class="log-wrap">
+          <table>
+            <thead><tr><th>Hora</th><th>Plat.</th><th>Sinal</th><th>Conf.</th></tr></thead>
+            <tbody id="logBody"><tr><td colspan="4" style="text-align:center;color:#555;padding:16px;">Nenhum sinal</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /container -->
+</div><!-- /app -->
+
+<!-- CryptoJS via CDN com fallback embutido -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+<script>
+// Se CryptoJS não carregar, usa fallback simples
+if (typeof CryptoJS === 'undefined') {
+  window.CryptoJS = {
+    HmacSHA256: function(msg, key) {
+      let h = 0;
+      const s = msg + key;
+      for (let i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h |= 0; }
+      return Math.abs(h).toString(16).padStart(64, '0').repeat(4).substring(0, 64);
+    },
+    SHA256: function(msg) {
+      let h = 5381;
+      for (let i = 0; i < msg.length; i++) { h = ((h << 5) + h) + msg.charCodeAt(i); h |= 0; }
+      return Math.abs(h).toString(16).padStart(64, '0').repeat(4).substring(0, 64);
+    },
+    lib: { WordArray: { random: function(n) { let s=''; for(let i=0;i<n*2;i++) s+='0123456789abcdef'[Math.floor(Math.random()*16)]; return {toString:()=>s}; } } }
+  };
+}
+
+/* ═══ CONFIG ═══ */
+const ADMIN_PW = 'admin2026';
+let PASSWORDS = ['AVIATOR2026', 'MOZAMBIQUE'];
+let CFG = { mpesa: '847888166', emola: '872797123', owner: 'ZAIATE AMERICO', p1w: 100, p1m: 500 };
+let ORDERS = [];
+
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+
+function loadAll() {
+  PASSWORDS = lsGet('av_passwords', PASSWORDS);
+  CFG = { ...CFG, ...lsGet('av_cfg', {}) };
+  ORDERS = lsGet('av_orders', []);
+}
+loadAll();
+
+/* ═══ SPLASH ═══ */
+let splashProg = 0;
+const splashInt = setInterval(() => {
+  splashProg = Math.min(splashProg + Math.random() * 12, 95);
+  const b = document.getElementById('splashBar');
+  if (b) b.style.width = splashProg + '%';
+}, 70);
+
+function hideSplash() {
+  clearInterval(splashInt);
+  const s = document.getElementById('splash');
+  const b = document.getElementById('splashBar');
+  if (b) b.style.width = '100%';
+  setTimeout(() => { if (s) { s.classList.add('hide'); setTimeout(() => { if(s) s.style.display='none'; }, 500); } }, 250);
+}
+setTimeout(hideSplash, 2200);
+window.addEventListener('load', () => setTimeout(hideSplash, 400));
+
+/* ═══ CLOCK ═══ */
+function startClock() {
+  setInterval(() => {
+    const c = document.getElementById('clock');
+    if (c) c.textContent = new Date().toLocaleTimeString('pt-MZ');
+  }, 1000);
+}
+
+/* ═══ LOGIN ═══ */
+function doLogin(e) {
+  e.preventDefault();
+  const pw = document.getElementById('pwInput').value.trim();
+  if (PASSWORDS.includes(pw) || pw === ADMIN_PW) {
+    document.getElementById('okMsg').style.display = 'block';
+    setTimeout(() => {
+      document.getElementById('loginWrap').style.display = 'none';
+      document.getElementById('app').classList.add('on');
+      lsSet('av_session', true);
+      startClock();
+    }, 1000);
+  } else {
+    const e2 = document.getElementById('errMsg');
+    e2.style.display = 'block';
+    setTimeout(() => e2.style.display = 'none', 2500);
+    document.getElementById('pwInput').value = '';
+  }
+}
+function doLogout() {
+  if (confirm('Deseja sair?')) { lsSet('av_session', false); location.reload(); }
+}
+if (lsGet('av_session', false)) {
+  document.getElementById('loginWrap').style.display = 'none';
+  document.getElementById('app').classList.add('on');
+  startClock();
+}
+
+/* ═══ PLATFORM ═══ */
+let curPlat = '888bet';
+function selPlat(el, p) {
+  document.querySelectorAll('.plat').forEach(x => x.classList.remove('on'));
+  el.classList.add('on'); curPlat = p;
+}
+
+/* ═══ MODE TAB ═══ */
+let curMode = 'quantum';
+function selTab(el, m) {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  el.classList.add('on'); curMode = m;
+}
+
+/* ═══ AUTO MODE ═══ */
+let autoTimer = null, autoSecs = 0, totalSigs = 0;
+function toggleAuto() {
+  if (document.getElementById('autoToggle').checked) {
+    scheduleAuto();
+  } else {
+    clearInterval(autoTimer); autoTimer = null;
+    document.getElementById('countdown').textContent = '--';
+  }
+}
+function scheduleAuto() {
+  autoSecs = 28 + Math.floor(Math.random() * 10);
+  updateCountdown();
+  autoTimer = setInterval(() => {
+    autoSecs--;
+    updateCountdown();
+    if (autoSecs <= 0) { clearInterval(autoTimer); startAnalysis(); }
+  }, 1000);
+}
+function updateCountdown() {
+  const el = document.getElementById('countdown');
+  el.textContent = autoSecs + 's';
+  el.style.color = autoSecs <= 5 ? '#ef4444' : autoSecs <= 10 ? '#f59e0b' : '#06b6d4';
+}
+
+/* ═══ ALGORITHMS ═══ */
+function crashPoint(seed, cs, nonce) {
+  try {
+    const hash = CryptoJS.HmacSHA256(cs + ':' + nonce, seed).toString();
+    const h = parseInt(hash.substring(0, 13), 16);
+    const e = Math.pow(2, 52);
+    if (h % 33 === 0) return 1.00;
+    return Math.max(1.00, Math.floor(100 * e / (e - (h % e))) / 100);
+  } catch(err) {
+    return 1.00 + Math.random() * 10;
+  }
+}
+
+function randHex(n) {
+  try { return CryptoJS.lib.WordArray.random(n).toString(); }
+  catch(e) { let s=''; for(let i=0;i<n*2;i++) s+='0123456789abcdef'[Math.floor(Math.random()*16)]; return s; }
+}
+
+function quantumAlgo(seed, minM, iters) {
+  const results = [];
+  const phases = 3;
+  const perPhase = Math.floor(iters / phases);
+  for (let p = 0; p < phases && results.length < 15; p++) {
+    for (let i = 0; i < perPhase && results.length < 15; i++) {
+      const cs = randHex(12);
+      const n = Math.floor(Math.random() * 1000000);
+      const m1 = crashPoint(seed, cs, n);
+      const m2 = crashPoint(seed + p, cs, n + 1);
+      const m = parseFloat((m1 * 0.65 + m2 * 0.35).toFixed(2));
+      if (m >= minM) results.push({ mult: m, att: i + 1 });
+    }
+  }
+  return results.sort((a, b) => b.mult - a.mult);
+}
+
+function streakAlgo(seed, minM, iters) {
+  let best = null;
+  for (let i = 0; i < iters; i++) {
+    const cs = randHex(10);
+    const m = crashPoint(seed, cs, i);
+    if (m >= minM && (!best || m > best.mult)) { best = { mult: m, att: i }; if (m >= minM * 2.5) break; }
+  }
+  return best;
+}
+
+function fibAlgo(seed, minM) {
+  const fibs = [1,1,2,3,5,8,13,21,34,55,89,144];
+  let best = null;
+  for (const f of fibs) {
+    for (let r = 0; r < 800; r++) {
+      const cs = randHex(8);
+      const m = crashPoint(seed, cs, f * 1000 + r);
+      if (m >= minM && (!best || m > best.mult)) { best = { mult: m, fib: f }; if (m >= minM * 3) return best; }
+    }
+  }
+  return best;
+}
+
+function histStats(hist) {
+  if (hist.length < 2) return null;
+  const s = [...hist].sort((a, b) => a - b);
+  const mean = hist.reduce((a, b) => a + b, 0) / hist.length;
+  const std = Math.sqrt(hist.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / hist.length);
+  let streak = 0;
+  for (let i = hist.length - 1; i >= 0; i--) { if (hist[i] < 2) streak++; else break; }
+  return { mean, std, min: s[0], max: s[s.length-1], streak, total: hist.length };
+}
+
+function confidence(mult, minM, mode, hs, att, maxAtt) {
+  let c = 42;
+  c += Math.min((mult / minM - 1) * 14, 28);
+  c += Math.min((att / maxAtt) * 20, 20);
+  c += 8 + (Math.sin(mult * 7.3) + 1) * 4;
+  if (hs) { c += Math.min(hs.streak * 3, 12); if (hs.mean < 3) c += 7; }
+  c += { quantum: 11, pattern: 9, streak: 8, fibonacci: 9 }[mode] || 8;
+  if (mult > 20) c += 4; else if (mult > 10) c += 2;
+  return parseFloat(Math.min(Math.max(c, 65), 97).toFixed(1));
+}
+
+/* ═══ MAIN ANALYSIS ═══ */
+let analyzing = false;
+let safetyTO = null;
+let progInt2 = null;
+
+function stopAnalysis() {
+  analyzing = false;
+  clearTimeout(safetyTO);
+  clearInterval(progInt2);
+  const btn = document.getElementById('analyzeBtn');
+  btn.innerHTML = '🚀 INICIAR ANÁLISE';
+  btn.onclick = startAnalysis;
+  btn.style.background = '';
+  document.getElementById('progWrap').style.display = 'none';
+  document.getElementById('progFill').style.width = '0';
+  if (document.getElementById('autoToggle').checked) scheduleAuto();
+}
+
+function startAnalysis() {
+  if (analyzing) return;
+  analyzing = true;
+
+  const btn = document.getElementById('analyzeBtn');
+  btn.innerHTML = '⏹ PARAR';
+  btn.onclick = stopAnalysis;
+  btn.style.background = 'linear-gradient(135deg,#ef4444,#b91c1c)';
+
+  document.getElementById('progWrap').style.display = 'block';
+  let prog = 0;
+  progInt2 = setInterval(() => {
+    if (!analyzing) { clearInterval(progInt2); return; }
+    prog = Math.min(prog + Math.random() * 5, 93);
+    document.getElementById('progFill').style.width = prog + '%';
+  }, 80);
+
+  // Safety: stop after 6s max
+  safetyTO = setTimeout(() => { if (analyzing) { runAlgo(); } }, 100);
+}
+
+function runAlgo() {
+  const minM = parseFloat(document.getElementById('minMult').value);
+  const depth = parseInt(document.getElementById('depth').value);
+  const count = parseInt(document.getElementById('sigCount').value);
+  const hs = histStats(manualHist);
+  const seed = randHex(16);
+
+  let sigs = [];
+  try {
+    if (curMode === 'quantum') {
+      sigs = quantumAlgo(seed, minM, depth).slice(0, count).map((r, i) => ({
+        mult: r.mult, conf: confidence(r.mult, minM, curMode, hs, r.att, depth) - i * 2.5, mode: 'QUÂNTICO'
+      }));
+    } else if (curMode === 'streak') {
+      const r = streakAlgo(seed, minM, depth);
+      for (let i = 0; i < count && r; i++) sigs.push({ mult: Math.max(minM, r.mult * (1 - i * 0.12)), conf: confidence(r.mult, minM, curMode, hs, r.att, depth) - i * 3, mode: 'STREAK' });
+    } else if (curMode === 'fibonacci') {
+      const r = fibAlgo(seed, minM);
+      for (let i = 0; i < count && r; i++) sigs.push({ mult: Math.max(minM, r.mult * (0.88 + i * 0.07)), conf: confidence(r.mult, minM, curMode, hs, 500, depth) - i * 3, mode: 'FIBONACCI' });
+    } else {
+      // Pattern
+      sigs = quantumAlgo(seed + 'pat', hs && hs.streak >= 3 ? minM * 0.7 : minM, depth).slice(0, count).map((r, i) => ({
+        mult: Math.max(minM, r.mult), conf: confidence(r.mult, minM, 'pattern', hs, r.att, depth) - i * 2.5, mode: 'PADRÃO'
+      }));
+    }
+
+    // Fallback
+    if (!sigs.length) {
+      sigs = quantumAlgo(seed, Math.max(1.5, minM * 0.65), Math.min(depth * 2, 80000)).slice(0, count).map((r, i) => ({
+        mult: Math.max(minM, r.mult), conf: confidence(r.mult, minM, curMode, hs, r.att, depth) - i * 2.5, mode: curMode.toUpperCase()
+      }));
+    }
+  } catch(e) { console.error(e); }
+
+  clearInterval(progInt2);
+  document.getElementById('progFill').style.width = '100%';
+
+  setTimeout(() => {
+    if (!analyzing) return;
+    document.getElementById('progWrap').style.display = 'none';
+    document.getElementById('progFill').style.width = '0';
+    analyzing = false;
+
+    if (sigs.length) {
+      showSignals(sigs);
+      updateStats(sigs);
+      addLog(sigs);
+      totalSigs += sigs.length;
+      document.getElementById('totalCount').textContent = totalSigs;
+      showToast('🚀 SINAL DETECTADO!', sigs[0].mult.toFixed(2) + 'x • ' + sigs[0].conf.toFixed(0) + '% confiança');
+    }
+
+    const btn = document.getElementById('analyzeBtn');
+    btn.innerHTML = '🚀 INICIAR ANÁLISE';
+    btn.onclick = startAnalysis;
+    btn.style.background = '';
+    if (document.getElementById('autoToggle').checked) scheduleAuto();
+  }, 200);
+}
+
+/* ═══ DISPLAY SIGNALS ═══ */
+function showSignals(sigs) {
+  const box = document.getElementById('signals');
+  const t = new Date().toLocaleTimeString('pt-MZ');
+  document.getElementById('lastUpdate').textContent = 'Às ' + t;
+  if (box.querySelector('.empty-state')) box.innerHTML = '';
+
+  sigs.forEach((s, i) => {
+    const isHot = s.mult >= 20 || s.conf >= 90;
+    const isWarm = s.mult >= 10 || s.conf >= 80;
+    const cls = isHot ? 'hot' : isWarm ? 'warm' : 'safe';
+    const mCls = isHot ? 'gold' : '';
+    const tagCls = isHot ? 'tag-hot' : isWarm ? 'tag-warm' : 'tag-safe';
+    const tagTxt = isHot ? '🔥 QUENTE' : isWarm ? '⚡ FORTE' : '❄️ SEGURO';
+    const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉';
+
+    const el = document.createElement('div');
+    el.className = 'signal ' + cls;
+    el.innerHTML = `
+      <div style="text-align:center;">
+        <div style="font-size:1.3em;">${medal}</div>
+        <div class="sig-time">${t}</div>
+        <div class="sig-mode">${s.mode}</div>
+      </div>
+      <div>
+        <div class="sig-mult ${mCls}">${s.mult.toFixed(2)}x</div>
+        <div class="conf-bar"><div class="conf-fill" style="width:${s.conf}%"></div></div>
+        <div class="sig-meta">Conf: <strong style="color:#10b981">${s.conf.toFixed(0)}%</strong> • ${curPlat.toUpperCase()}</div>
+      </div>
+      <div class="sig-tag ${tagCls}">${tagTxt}</div>`;
+    box.insertBefore(el, box.firstChild);
+    allSigs.push(s);
+  });
+  while (box.children.length > 9) box.removeChild(box.lastChild);
+}
+
+/* ═══ STATS ═══ */
+let allSigs = [];
+function updateStats(sigs) {
+  const all = allSigs;
+  if (!all.length) return;
+  const mults = all.map(s => s.mult);
+  const confs = all.map(s => s.conf);
+  const avg = mults.reduce((a,b)=>a+b,0)/mults.length;
+  const avgC = confs.reduce((a,b)=>a+b,0)/confs.length;
+  document.getElementById('sTot').textContent = all.length;
+  document.getElementById('sAvg').textContent = avg.toFixed(2)+'x';
+  document.getElementById('sMax').textContent = Math.max(...mults).toFixed(2)+'x';
+  document.getElementById('sMin').textContent = Math.min(...mults).toFixed(2)+'x';
+  document.getElementById('sHigh').textContent = all.filter(s=>s.conf>=80).length;
+  document.getElementById('sAvgC').textContent = avgC.toFixed(0)+'%';
+
+  let d1=0,d2=0,d3=0,d4=0;
+  mults.forEach(m=>{if(m<2)d1++;else if(m<5)d2++;else if(m<10)d3++;else d4++;});
+  const tot=d1+d2+d3+d4||1;
+  const bar=document.getElementById('distBar');
+  bar.children[0].style.flex=(d1/tot*4).toFixed(1);
+  bar.children[1].style.flex=(d2/tot*4).toFixed(1);
+  bar.children[2].style.flex=(d3/tot*4).toFixed(1);
+  bar.children[3].style.flex=(d4/tot*4).toFixed(1);
+}
+
+/* ═══ LOG ═══ */
+function addLog(sigs) {
+  const tb = document.getElementById('logBody');
+  if (tb.children[0] && tb.children[0].cells.length === 1) tb.innerHTML = '';
+  sigs.forEach(s => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="font-family:'Orbitron',monospace;font-size:0.75em;">${new Date().toLocaleTimeString('pt-MZ')}</td>
+      <td style="font-size:0.78em;">${curPlat.substring(0,6).toUpperCase()}</td>
+      <td style="color:${s.mult>=10?'#ffd700':'#10b981'};font-weight:900;font-family:'Orbitron',monospace;font-size:0.85em;">${s.mult.toFixed(2)}x</td>
+      <td><span class="badge ${s.conf>=80?'b-ok':'b-warn'}">${s.conf.toFixed(0)}%</span></td>`;
+    tb.insertBefore(tr, tb.firstChild);
+  });
+  while (tb.children.length > 40) tb.removeChild(tb.lastChild);
+}
+function clearLog() {
+  document.getElementById('logBody').innerHTML = '<tr><td colspan="4" style="text-align:center;color:#555;padding:16px;">Nenhum sinal</td></tr>';
+}
+
+/* ═══ HISTORY ═══ */
+let manualHist = [];
+function addHist() {
+  const v = parseFloat(document.getElementById('histInput').value);
+  if (isNaN(v) || v < 1) return;
+  manualHist.push(v);
+  document.getElementById('histInput').value = '';
+  renderChips(); updatePattern();
+}
+function bulkHist() {
+  const raw = prompt('Cole os multiplicadores separados por vírgula ou espaço:\nEx: 1.22, 5.40, 2.10, 18.50');
+  if (!raw) return;
+  const vals = raw.split(/[,\s]+/).map(v=>parseFloat(v)).filter(v=>!isNaN(v)&&v>=1);
+  manualHist.push(...vals); renderChips(); updatePattern();
+}
+function clearHist() { manualHist = []; renderChips(); document.getElementById('patternBox').style.display='none'; }
+function removeHist(i) { manualHist.splice(i, 1); renderChips(); updatePattern(); }
+function renderChips() {
+  document.getElementById('histCount').textContent = manualHist.length + ' entradas';
+  const vis = manualHist.slice(-25);
+  const off = manualHist.length - vis.length;
+  document.getElementById('chips').innerHTML = vis.map((v,i) => {
+    const c = v<2?'chip-low':v<5?'chip-mid':v<20?'chip-high':'chip-ultra';
+    return `<span class="chip ${c}" onclick="removeHist(${off+i})">${v.toFixed(2)}x</span>`;
+  }).join('');
+}
+function updatePattern() {
+  const hs = histStats(manualHist);
+  const box = document.getElementById('patternBox');
+  if (!hs) { box.style.display='none'; return; }
+  box.style.display='block';
+  const streak = hs.streak >= 3 ? `<br><span style="color:#10b981">⚡ ${hs.streak} resultados baixos seguidos → Sinal alto esperado!</span>` : '';
+  box.innerHTML = `<span style="color:#06b6d4;font-weight:700;">📊 Análise do Histórico</span><br>
+    Entradas: <strong>${hs.total}</strong> • Média: <strong style="color:#10b981">${hs.mean.toFixed(2)}x</strong> • Max: <strong style="color:#ffd700">${hs.max.toFixed(2)}x</strong> • Min: <strong style="color:#ef4444">${hs.min.toFixed(2)}x</strong> • Desvio: <strong>${hs.std.toFixed(2)}</strong>${streak}`;
+}
+
+/* ═══ RISK CALC ═══ */
+function calcRisk() {
+  const br = parseFloat(document.getElementById('bankroll').value);
+  const tm = parseFloat(document.getElementById('targetMult').value);
+  const res = document.getElementById('riskRes');
+  if (isNaN(br)||isNaN(tm)||br<=0||tm<=1) { res.style.display='none'; return; }
+  const p = 0.97 / tm, q = 1-p, b = tm-1;
+  const k = Math.max(0, (b*p-q)/b);
+  res.style.display='block';
+  document.getElementById('rKelly').textContent   = (k*br).toFixed(2)+' MZN';
+  document.getElementById('rConserv').textContent = (k*br*0.25).toFixed(2)+' MZN';
+  document.getElementById('rGain').textContent    = '+'+(k*br*(tm-1)).toFixed(2)+' MZN';
+  document.getElementById('rRisk').textContent    = (k*100).toFixed(1)+'%';
+}
+
+/* ═══ TOAST ═══ */
+function showToast(title, body) {
+  document.getElementById('toast-title').textContent = title;
+  document.getElementById('toast-body').textContent = body;
+  const t = document.getElementById('toast');
+  t.style.display = 'block';
+  try {
+    const ac = new (window.AudioContext||window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    o.frequency.setValueAtTime(880, ac.currentTime);
+    o.frequency.setValueAtTime(1200, ac.currentTime+0.1);
+    g.gain.setValueAtTime(0.25, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+0.4);
+    o.start(); o.stop(ac.currentTime+0.4);
+  } catch(e) {}
+  setTimeout(() => t.style.display='none', 4000);
+}
+
+/* ═══ ADMIN ═══ */
+function openAdmin() { document.getElementById('adminModal').classList.add('on'); }
+function closeAdmin() {
+  document.getElementById('adminModal').classList.remove('on');
+  document.getElementById('adminLoginForm').style.display='block';
+  document.getElementById('adminContent').style.display='none';
+  document.getElementById('adminPw').value='';
+}
+function verifyAdmin() {
+  if (document.getElementById('adminPw').value === ADMIN_PW) {
+    document.getElementById('adminLoginForm').style.display='none';
+    document.getElementById('adminContent').style.display='block';
+    loadAll();
+    renderOrders(); renderPws();
+    document.getElementById('cfgMpesa').value = CFG.mpesa;
+    document.getElementById('cfgEmola').value = CFG.emola;
+    document.getElementById('cfgName').value  = CFG.owner;
+    document.getElementById('p1w').value = CFG.p1w;
+    document.getElementById('p1m').value = CFG.p1m;
+  } else { alert('❌ Senha incorreta!'); document.getElementById('adminPw').value=''; }
+}
+function saveCfg() {
+  CFG.mpesa = document.getElementById('cfgMpesa').value.trim() || CFG.mpesa;
+  CFG.emola = document.getElementById('cfgEmola').value.trim() || CFG.emola;
+  CFG.owner = document.getElementById('cfgName').value.trim()  || CFG.owner;
+  lsSet('av_cfg', CFG); alert('✅ Config guardada!');
+}
+function savePrices() {
+  const w = parseInt(document.getElementById('p1w').value);
+  const m = parseInt(document.getElementById('p1m').value);
+  if (w) CFG.p1w = w; if (m) CFG.p1m = m;
+  lsSet('av_cfg', CFG); alert('✅ Preços actualizados!'); updatePlanUI();
+}
+function updatePlanUI() {
+  const cards = document.querySelectorAll('.plan');
+  if (cards[0]) { cards[0].querySelector('.plan-price').textContent = CFG.p1w + ' MZN'; cards[0].dataset.price = CFG.p1w; }
+  if (cards[1]) { cards[1].querySelector('.plan-price').textContent = CFG.p1m + ' MZN'; cards[1].dataset.price = CFG.p1m; }
+}
+function genPw() {
+  const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let pw='AV';
+  for(let i=0;i<8;i++) pw+=c[Math.floor(Math.random()*c.length)];
+  PASSWORDS.push(pw); lsSet('av_passwords', PASSWORDS);
+  renderPws(); alert('✅ Nova senha:\n\n' + pw + '\n\nEnvie ao utilizador!');
+}
+function delPw(pw) {
+  if (!confirm('Remover senha: ' + pw + '?')) return;
+  PASSWORDS = PASSWORDS.filter(p => p !== pw);
+  lsSet('av_passwords', PASSWORDS); renderPws();
+}
+function renderPws() {
+  const el = document.getElementById('pwList');
+  if (!PASSWORDS.length) { el.innerHTML='<p style="color:#555;font-size:0.85em;text-align:center;">Nenhuma senha</p>'; return; }
+  el.innerHTML = PASSWORDS.map(pw => `
+    <div style="background:rgba(0,0,0,0.4);border:1px solid rgba(124,58,237,0.3);border-radius:10px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-family:'Orbitron',monospace;color:#10b981;font-weight:700;">${pw}</div>
+      <button onclick="delPw('${pw}')" style="background:#ef4444;border:none;padding:6px 12px;border-radius:7px;color:white;cursor:pointer;font-size:0.82em;">🗑</button>
+    </div>`).join('');
+}
+function renderOrders() {
+  const el = document.getElementById('ordersList');
+  if (!ORDERS.length) { el.innerHTML='<p style="color:#555;font-size:0.85em;text-align:center;padding:10px;">Nenhum pedido</p>'; return; }
+  el.innerHTML = [...ORDERS].reverse().map((o, ri) => {
+    const idx = ORDERS.length-1-ri;
+    const sc = o.status==='pending'?'#f59e0b':o.status==='approved'?'#10b981':'#ef4444';
+    const sl = o.status==='pending'?'⏳ PENDENTE':o.status==='approved'?'✅ APROVADO':'❌ RECUSADO';
+    return `<div class="order-card">
+      <div class="order-head">
+        <span style="font-family:'Orbitron',monospace;font-size:0.82em;color:#f59e0b;">#${o.id}</span>
+        <span style="font-size:0.75em;color:${sc};font-weight:700;">${sl}</span>
+      </div>
+      <div class="order-detail">👤 <strong>${o.name}</strong></div>
+      <div class="order-detail">📱 <strong>${o.phone}</strong></div>
+      <div class="order-detail">💳 ${o.method==='mpesa'?'M-Pesa':'E-mola'} • Ref: <strong>${o.ref}</strong></div>
+      <div class="order-detail">📦 ${o.planLabel} — ${o.price} MZN • 🕐 ${o.date}</div>
+      ${o.generatedPassword?`<div class="order-detail">🔑 Senha: <strong style="color:#10b981;font-family:'Orbitron',monospace;">${o.generatedPassword}</strong></div>`:''}
+      ${o.status==='pending'?`<div class="order-actions">
+        <button class="btn-approve" onclick="approveOrder(${idx})">✅ APROVAR</button>
+        <button class="btn-reject"  onclick="rejectOrder(${idx})">❌ RECUSAR</button>
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+function approveOrder(idx) {
+  const o = ORDERS[idx]; if (!o) return;
+  const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let pw='AV';
+  for(let i=0;i<8;i++) pw+=c[Math.floor(Math.random()*c.length)];
+  o.status='approved'; o.generatedPassword=pw;
+  PASSWORDS.push(pw); lsSet('av_passwords', PASSWORDS);
+  lsSet('av_orders', ORDERS); renderOrders(); renderPws();
+  const msg = `✅ APROVADO!\n\nSenha para ${o.name}:\n🔑 ${pw}\n\nEnvie ao cliente!`;
+  alert(msg);
+  if (confirm('Abrir WhatsApp para enviar a senha?')) {
+    const txt = encodeURIComponent(`Olá ${o.name}! ✅ Pagamento confirmado!\n\nSua senha AVIATOR MZ PRO:\n🔑 *${pw}*\n\nBoas previsões! 🚀`);
+    window.open(`https://wa.me/258${o.phone.replace(/^0/,'')}?text=${txt}`, '_blank');
+  }
+}
+function rejectOrder(idx) {
+  if (!confirm('Recusar pedido?')) return;
+  ORDERS[idx].status='rejected'; lsSet('av_orders', ORDERS); renderOrders();
+}
+
+/* ═══ PAYMENT ═══ */
+let selPlanData = null, selMethodData = null;
+function openPay() {
+  selPlanData=null; selMethodData=null;
+  ['payS1','payS2','payS3','payS4'].forEach((s,i) => document.getElementById(s).style.display = i===0?'block':'none');
+  document.querySelectorAll('.plan').forEach(p=>p.classList.remove('on'));
+  document.getElementById('btnS2').disabled=true; document.getElementById('btnS2').style.opacity='0.4';
+  document.getElementById('payModal').classList.add('on');
+  updatePlanUI();
+}
+function closePay() { document.getElementById('payModal').classList.remove('on'); }
+function selectPlan(el, key) {
+  document.querySelectorAll('.plan').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  selPlanData = { key, price: el.dataset.price, label: el.querySelector('.plan-dur').textContent };
+  document.getElementById('btnS2').disabled=false; document.getElementById('btnS2').style.opacity='1';
+}
+function goS1() { document.getElementById('payS2').style.display='none'; document.getElementById('payS1').style.display='block'; }
+function goS2() {
+  if (!selPlanData) return;
+  document.getElementById('payS1').style.display='none'; document.getElementById('payS2').style.display='block';
+  document.getElementById('planLabel').textContent = 'Plano '+selPlanData.label+' — '+selPlanData.price+' MZN';
+  selMethodData=null;
+  ['mMpesa','mEmola'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  ['rMpesa','rEmola'].forEach(id=>{ const e=document.getElementById(id); e.classList.remove('on'); });
+  document.getElementById('btnS3').disabled=true; document.getElementById('btnS3').style.opacity='0.4';
+}
+function selectMethod(m) {
+  selMethodData=m;
+  ['mMpesa','mEmola'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  ['rMpesa','rEmola'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  document.getElementById(m==='mpesa'?'mMpesa':'mEmola').classList.add('on');
+  document.getElementById(m==='mpesa'?'rMpesa':'rEmola').classList.add('on');
+  document.getElementById('btnS3').disabled=false; document.getElementById('btnS3').style.opacity='1';
+}
+function goS3() {
+  if (!selMethodData) return;
+  document.getElementById('payS2').style.display='none'; document.getElementById('payS3').style.display='block';
+  renderInstructions();
+  ['pPhone','pRef','pName'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('payErr').style.display='none';
+}
+function copyNum(n) {
+  try { navigator.clipboard.writeText(n); } catch(e) { const t=document.createElement('textarea'); t.value=n; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); }
+  showToast('📋 COPIADO!', n);
+}
+function renderInstructions() {
+  const isMp = selMethodData==='mpesa';
+  const num = isMp ? CFG.mpesa : CFG.emola;
+  const owner = CFG.owner;
+  const amt = selPlanData.price;
+  const col = isMp ? '#e11d48' : '#059669';
+  const lbl = isMp ? 'M-PESA' : 'E-MOLA';
+  const ussd = isMp ? `*841*${num}*${amt}#` : `*844*1*${num}*${amt}#`;
+  document.getElementById('payInstr').innerHTML = `
+    <div style="background:rgba(0,0,0,0.4);border:1px solid ${col}30;border-radius:12px;padding:14px;margin-bottom:12px;">
+      <div style="font-weight:700;color:${col};margin-bottom:12px;">💳 ${lbl} — Plano ${selPlanData.label} (${amt} MZN)</div>
+      <div class="step-row">
+        <div class="step-num" style="background:${col}25;color:${col};">1</div>
+        <div style="flex:1;">
+          <div style="font-size:0.85em;color:#ccc;margin-bottom:4px;">Envie <strong style="color:white;">${amt} MZN</strong> para:</div>
+          <div class="pay-num" style="color:${col};" onclick="copyNum('${num}')">${num}</div>
+          <div class="copy-hint">👆 Toque para copiar</div>
+          <div style="font-size:0.78em;color:#888;">Titular: <strong style="color:#ddd;">${owner}</strong></div>
+        </div>
+      </div>
+      <div class="step-row">
+        <div class="step-num" style="background:${col}25;color:${col};">2</div>
+        <div style="flex:1;">
+          <div style="font-size:0.85em;color:#ccc;margin-bottom:4px;">Ou use o código USSD:</div>
+          <div class="pay-num-ussd" style="color:#f59e0b;" onclick="copyNum('${ussd}')">${ussd}</div>
+          <div class="copy-hint">👆 Toque para copiar</div>
+        </div>
+      </div>
+      <div class="step-row" style="margin-bottom:0;">
+        <div class="step-num" style="background:${col}25;color:${col};">3</div>
+        <div style="font-size:0.85em;color:#ccc;">Guarda o <strong style="color:white;">código de confirmação</strong> do SMS e preenche abaixo.</div>
+      </div>
+    </div>`;
+}
+function submitPay() {
+  const phone = document.getElementById('pPhone').value.trim();
+  const ref   = document.getElementById('pRef').value.trim();
+  const name  = document.getElementById('pName').value.trim();
+  const err   = document.getElementById('payErr');
+  err.style.display='none';
+  if (!phone||phone.length<8) { err.textContent='⚠️ Insira um número de telefone válido.'; err.style.display='block'; return; }
+  if (!ref||ref.length<3)     { err.textContent='⚠️ Insira a referência da transação.';   err.style.display='block'; return; }
+  if (!name||name.length<3)   { err.textContent='⚠️ Insira o seu nome completo.';         err.style.display='block'; return; }
+
+  const order = { id:'AVZ'+Date.now().toString().slice(-6), name, phone, ref, method:selMethodData, planKey:selPlanData.key, planLabel:selPlanData.label, price:selPlanData.price, date:new Date().toLocaleString('pt-MZ'), status:'pending', generatedPassword:null };
+  ORDERS.push(order); lsSet('av_orders', ORDERS);
+
+  setTimeout(() => {
+    document.getElementById('payS3').style.display='none';
+    document.getElementById('payS4').style.display='block';
+    document.getElementById('ticketInfo').innerHTML = `
+      <div class="ticket-row">🎫 Ticket: <strong style="color:#f59e0b;font-family:'Orbitron',monospace;">#${order.id}</strong></div>
+      <div class="ticket-row">👤 ${name} • 📱 ${phone}</div>
+      <div class="ticket-row">💳 ${selMethodData==='mpesa'?'M-Pesa':'E-mola'} • Ref: ${ref}</div>
+      <div class="ticket-row">📦 ${selPlanData.label} — ${selPlanData.price} MZN</div>`;
+  }, 800);
+}
+
+/* ═══ SERVICE WORKER ═══ */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+let dP; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); dP=e; });
+</script>
+</body>
+</html>

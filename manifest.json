@@ -1,0 +1,28 @@
+{
+  "name": "AVIATOR MZ PRO",
+  "short_name": "AviatorMZ",
+  "description": "Sistema Quantum de Previsão Aviator - Moçambique",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0118",
+  "theme_color": "#7c3aed",
+  "orientation": "portrait-primary",
+  "lang": "pt-MZ",
+  "icons": [
+    {
+      "src": "https://i.imgur.com/8HQwLua.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://i.imgur.com/LcbaweG.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "prefer_related_applications": false,
+  "categories": ["utilities","entertainment"]
+}
